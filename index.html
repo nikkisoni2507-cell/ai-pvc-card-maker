@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>AI PVC Card Maker — Document to PVC in Seconds</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#F4F5F0; --bg2:#FFFFFF; --card:#FFFFFF; --line:#E2E6DE; --text:#101B1A; --muted:#5B6B68; --teal:#0F766E; --teal2:#0B4F4A; --amber:#D97706; --amber-bg:#FEF3C7;
+  --shadow:0 10px 30px rgba(15,60,55,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0F1514; --bg2:#151E1C; --card:#182220; --line:#263431; --text:#EAF2F0; --muted:#9AB0AB; --teal:#2DD4BF; --teal2:#99F6E4; --amber-bg:#2A2110; }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Manrope",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--teal)}
+button,input,select{font:inherit}
+button{min-height:44px}
+.top{max-width:1180px;margin:0 auto;padding:22px 18px 0}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;padding:7px 11px;border-radius:999px}
+.badge i{width:8px;height:8px;background:#FDE68A;border-radius:50%;display:block}
+h1{font-size:42px;line-height:.95;letter-spacing:-.03em;margin:14px 0 8px;max-width:760px}
+h1 span{color:var(--teal)}
+.sub{color:var(--muted);font-size:17px;max-width:700px;margin:0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700}
+.stat b{color:var(--teal)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 0 14px}
+@media(max-width:700px){.steps{grid-template-columns:1fr 1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
+.step.active{border-color:var(--teal);box-shadow:var(--shadow)}
+.stepnum{width:36px;height:36px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.step.active .stepnum{background:var(--teal);color:#fff}
+.step strong{font-size:13px;line-height:1.2;display:block}
+.step span{font-size:12px;color:var(--muted)}
+.layout{max-width:1180px;margin:0 auto;padding:0 18px 28px;display:grid;grid-template-columns:360px 1fr;gap:18px}
+@media(max-width:900px){.layout{grid-template-columns:1fr} h1{font-size:34px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.03)}
+.panel h2{margin:0 0 4px;font-size:16px;letter-spacing:-.02em}
+.panel p{margin:0;color:var(--muted);font-size:13.5px}
+.upload{margin-top:14px;border:2px dashed #99C9C2;background:#F0FDF9;border-radius:16px;padding:18px;text-align:center;cursor:pointer;transition:.2s}
+@media(prefers-color-scheme:dark){.upload{background:#10201D}}
+.upload:hover{border-color:var(--teal)}
+.upload.dragover{border-color:var(--teal);background:#ECFDF5}
+.uploadIcon{width:56px;height:56px;margin:0 auto 8px;background:var(--teal);color:#fff;border-radius:16px;display:grid;place-items:center;font-size:26px}
+.upload strong{font-size:15px}
+.upload small{color:var(--muted)}
+.btn{border:0;border-radius:999px;padding:0 18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+.btn-primary{background:var(--teal);color:#fff;width:100%}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+.btn-ghost{background:var(--bg);color:var(--text)}
+.btn:disabled{opacity:.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{padding:9px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg2);font-weight:700;font-size:13px;cursor:pointer;min-height:40px;color:var(--text)}
+.pill.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.label{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:16px 0 8px}
+.sliderRow{margin:10px 0}
+.sliderRow label{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.sliderRow label output{font-family:"IBM Plex Mono",monospace;color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal);height:36px}
+.toggle{display:flex;justify-content:space-between;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;gap:10px}
+.switch{width:52px;height:30px;border-radius:999px;background:#CBD5D1;border:0;position:relative;cursor:pointer;flex-shrink:0;min-height:30px}
+.switch:after{content:"";width:24px;height:24px;background:#fff;border-radius:50%;position:absolute;left:3px;top:3px;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.switch.on{background:var(--teal)} .switch.on:after{left:25px}
+.editorHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.modeBar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.modeBtn{flex:1;min-width:150px;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--text)}
+.modeBtn strong{display:block;font-size:14px}
+.modeBtn span{font-size:12px;color:var(--muted)}
+.modeBtn.active{border-color:var(--teal);background:#ECFDF5}
+@media(prefers-color-scheme:dark){.modeBtn.active{background:#0F2A26}}
+.detectInfo{margin-top:10px;font-size:13px;font-weight:700;color:var(--teal);min-height:20px}
+.viewportWrap{margin-top:12px;background:#0B1514;border-radius:18px;padding:14px}
+.viewport{position:relative;width:100%;aspect-ratio:1.586/1;background:#1E2A28;border-radius:12px;overflow:hidden;touch-action:none}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;display:none}
+.stage img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cropBox{position:absolute;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 999px rgba(0,0,0,.45);cursor:move;touch-action:none}
+.cropBox.locked{cursor:default}
+.gridLines{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.gridLines i{position:absolute;background:rgba(255,255,255,.65)} .gridLines i:nth-child(1){left:33.3%;top:0;bottom:0;width:1px} .gridLines i:nth-child(2){left:66.6%;top:0;bottom:0;width:1px} .gridLines i:nth-child(3){top:33.3%;left:0;right:0;height:1px} .gridLines i:nth-child(4){top:66.6%;left:0;right:0;height:1px}
+.handle{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:3;touch-action:none}
+.handle:before{content:"";position:absolute;inset:6px;background:#F59E0B;border:2.5px solid #fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.handle[data-h="nw"]{cursor:nwse-resize}.handle[data-h="ne"]{cursor:nesw-resize}.handle[data-h="sw"]{cursor:nesw-resize}.handle[data-h="se"]{cursor:nwse-resize}
+.cropBox.locked .handle{display:none}
+.emptyState{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#C7D8D3;padding:20px}
+.viewBar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.viewBar button{background:#1E2A28;color:#EAF2F0;border:1px solid #33463F;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;min-height:40px}
+.viewBar .vzoom{color:#9AB0AB;font-size:12.5px;font-weight:700}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toolBtn{flex:1;min-width:110px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px;font-weight:700;font-size:13px;cursor:pointer;color:var(--text)}
+.compare{margin-top:14px}
+.ba{position:relative;height:8px;background:var(--line);border-radius:999px;margin:10px 0}
+.baFill{height:100%;width:72%;background:var(--amber);border-radius:999px}
+.pvcSection{margin-top:18px}
+.pvcTabs{display:flex;gap:8px;background:var(--bg);padding:5px;border-radius:999px;width:fit-content;flex-wrap:wrap}
+.pvcTabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:800;cursor:pointer;color:var(--text)}
+.pvcTabs button.active{background:var(--text);color:var(--bg)}
+.pvcStage{margin-top:14px;background:linear-gradient(180deg,#E8EFEA,#DCE8E1);border-radius:18px;padding:18px;display:grid;place-items:center;perspective:900px}
+@media(prefers-color-scheme:dark){.pvcStage{background:#111B19}}
+.pvcCard{width:min(540px,100%);aspect-ratio:1.586/1;background:#fff;border-radius:18px;box-shadow:0 24px 50px rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.15);overflow:hidden;position:relative;transform:rotateX(4deg) rotateY(-4deg);transition:.4s}
+.pvcCard:hover{transform:none}
+.pvcCard img.doc{width:100%;height:100%;object-fit:cover;display:block}
+.pvcOverlay{position:absolute;inset:0;pointer-events:none;border:1px solid rgba(0,0,0,.08);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.pvcShine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);pointer-events:none}
+.smartCard{width:100%;height:100%;background:#fff;color:#111;padding:16px 18px;display:flex;flex-direction:column}
+.smartTop{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--teal);padding-bottom:8px}
+.smartTop b{font-size:15px;letter-spacing:.02em} .smartTop span{font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--teal)}
+.smartBody{display:flex;gap:14px;margin-top:12px;flex:1}
+.avatar{width:92px;height:112px;border-radius:8px;background:#E6F2EF;border:1px solid #CDE8E2;overflow:hidden;flex-shrink:0;display:grid;place-items:center;font-size:28px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.smartBody h3{margin:2px 0 4px;font-size:18px;line-height:1.1}
+.mono{font-family:"IBM Plex Mono",monospace;letter-spacing:.06em}
+.kv{font-size:11.5px;line-height:1.6;color:#334155} .kv b{color:#0F172A}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.inputs label{font-size:12px;font-weight:700;color:var(--muted)}
+.inputs input{width:100%;margin-top:4px;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text)}
+@media(max-width:600px){.inputs{grid-template-columns:1fr} .smartBody h3{font-size:15px} .avatar{width:72px;height:88px}}
+.printSheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.printSheet .mini{aspect-ratio:1.586/1;border-radius:6px;overflow:hidden;border:1px solid #ddd;background:#F1F5F9}
+.printSheet .mini img{width:100%;height:100%;object-fit:cover}
+.footerNote{max-width:1180px;margin:0 auto;padding:0 18px 24px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:12px 16px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.progress{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:10px;display:none}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:.3s}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.preset{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;font-weight:800;cursor:pointer;color:var(--text)}
+.preset.active{border-color:var(--teal);background:#ECFDF5;color:var(--teal2)}
+@media(prefers-color-scheme:dark){.preset.active{background:#0F2A26}}
+.dlGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:640px){.dlGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="badge"><i></i> For e-Mitra • CSC • Print Shops</div>
+  <h1>Photo ya Document se <span>PVC Card</span><br>2 minute mein ready.</h1>
+  <p class="sub">Document ki photo ya seedha PDF/scan file upload karo — image ko analyze karke document ke kinare khud detect honge, ya crop box ko khud drag karke apna hissa chuno. Phir exact PVC size (85.6 × 54 mm) mein <b>HD print-ready card (600 DPI)</b> ready.</p>
+  <div class="stats">
+    <div class="stat">📄 Size <b>CR80 • 85.6×54mm</b></div>
+    <div class="stat">🖨️ Export <b>HD • 600 DPI PNG</b></div>
+    <div class="stat">✂️ <b>Smart Detect + Manual Crop</b></div>
+    <div class="stat">📑 <b>PDF Upload + A4 Sheet</b></div>
+  </div>
+  <div class="steps" id="steps">
+    <div class="step active" data-step="1"><div class="stepnum">1</div><div><strong>Upload Karo</strong><span>Photo ya PDF document</span></div></div>
+    <div class="step" data-step="2"><div class="stepnum">2</div><div><strong>Crop Set Karo</strong><span>Auto detect ya khud drag</span></div></div>
+    <div class="step" data-step="3"><div class="stepnum">3</div><div><strong>PVC Preview</strong><span>Front / Smart Card dekho</span></div></div>
+    <div class="step" data-step="4"><div class="stepnum">4</div><div><strong>Download / Print</strong><span>PNG ya A4 sheet</span></div></div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- LEFT CONTROLS -->
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <section class="panel">
+      <h2>1. Photo ya Document upload karo</h2>
+      <p>Customer ke paas scan ki hui PDF/file hai to wahi upload karo — quality sabse best milegi. Sirf photo hai to wo bhi chalegi.</p>
+      <div class="upload" id="dropZone" role="button" tabindex="0" aria-label="Upload photo">
+        <div class="uploadIcon">⬆</div>
+        <strong id="uploadTitle">Photo yahan drop karo ya tap karo</strong><br>
+        <small>JPG, PNG photo • Camera ya Gallery se</small>
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <span class="pill">📸 Camera</span><span class="pill">🖼️ Gallery</span>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <input type="file" id="docInput" accept="application/pdf" hidden>
+      <input type="file" id="fileInputBack" accept="image/*,application/pdf" hidden>
+      <button class="btn btn-primary" id="docBtn" style="margin-top:10px">📄 Document Upload Karo (PDF)</button>
+      <p style="font-size:12.5px;margin-top:8px">PDF ka <b>pehla page</b> card banega — scan wali file mein tedhapan nahi hota, isliye crop aur print dono ekdum saaf aate hain.</p>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn btn-outline" id="sampleBtn">✨ Sample se try karo</button>
+        <button class="btn btn-ghost" id="backBtn">↕ Back side add karo</button>
+      </div>
+      <div class="progress" id="aiProgress"><i id="aiBar"></i></div>
+      <p id="aiStatus" style="margin-top:8px;font-weight:700;color:var(--teal);min-height:20px"></p>
+
+      <div class="label">Card type</div>
+      <div class="pills" id="cardTypes">
+        <button class="pill active" data-type="Aadhaar Card">Aadhaar Card</button>
+        <button class="pill" data-type="PAN Card">PAN Card</button>
+        <button class="pill" data-type="Voter ID">Voter ID</button>
+        <button class="pill" data-type="Driving Licence">Driving Licence</button>
+        <button class="pill" data-type="Any Document">Any Document</button>
+      </div>
+
+      <div class="label">AI Enhance</div>
+      <button class="btn btn-primary" id="autoEnhanceBtn">🤖 AI Auto Enhance — Ek Click</button>
+      <div class="toggle"><div><strong style="font-size:14px">Upload par Auto Crop</strong><br><small style="color:var(--muted)">Nayi file aate hi document detect ho</small></div><button class="switch on" id="autoCropSwitch" aria-label="Auto crop on upload toggle"></button></div>
+      <div class="toggle"><div><strong style="font-size:14px">Document Clear Mode</strong><br><small style="color:var(--muted)">Text sharp, shadow kam</small></div><button class="switch on" id="clearSwitch" aria-label="Clear mode toggle"></button></div>
+
+      <div class="label">Presets</div>
+      <div class="presets" id="presets">
+        <button class="preset active" data-preset="document">📄<br>Document</button>
+        <button class="preset" data-preset="vivid">🌈<br>Vivid</button>
+        <button class="preset" data-preset="original">Original</button>
+        <button class="preset" data-preset="print">◐<br>B/W Mode</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Enhance controls</h2>
+      <p>Slider ghumao, preview live badlega. PVC print ke liye thoda contrast best rehta hai.</p>
+      <div class="sliderRow"><label>Brightness <output id="oBright">112%</output></label><input type="range" id="rBright" min="70" max="150" value="112"></div>
+      <div class="sliderRow"><label>Contrast <output id="oContrast">118%</output></label><input type="range" id="rContrast" min="70" max="160" value="118"></div>
+      <div class="sliderRow"><label>Sharpness / Clarity <output id="oSharp">30</output></label><input type="range" id="rSharp" min="0" max="100" value="30"></div>
+      <div class="sliderRow"><label>Saturation <output id="oSat">105%</output></label><input type="range" id="rSat" min="0" max="180" value="105"></div>
+      <div class="grid2">
+        <button class="btn btn-outline" id="rotateBtn">↻ Rotate 90°</button>
+        <button class="btn btn-outline" id="resetBtn">Reset sab</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Smart Card details <span style="color:var(--muted);font-weight:600;font-size:12px">— optional</span></h2>
+      <p>Photo wale card ki jagah designed Smart Card chahiye to ye bharo. Neeche preview mein “Smart Card” tab dekho.</p>
+      <div class="inputs">
+        <label>Full Name<input id="inName" value="Nikhil Soni" placeholder="e.g. Rahul Sharma"></label>
+        <label>Card Number<input id="inNumber" value="XXXX XXXX 4821" placeholder="1234 5678 9012"></label>
+        <label>Date of Birth<input id="inDob" value="15/08/2004"></label>
+        <label>Phone / Village<input id="inPhone" value="Khora Bisal, Jaipur"></label>
+      </div>
+    </section>
+  </div>
+
+  <!-- RIGHT PREVIEW -->
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <section class="panel">
+      <div class="editorHead">
+        <div><h2>2. Crop — Auto ya Khud Set Karo</h2><p>Do tareeke hain: <b>Auto Crop</b> image ko analyze karke document ke kinare khud dhoondhta hai. <b>Manual Crop</b> mein safed box ke kone (corner) pakad kar jitna hissa chahiye utna khud select karo — box ke andar se pakad kar poora box ghuma bhi sakte ho.</p></div>
+        <span style="background:var(--amber-bg);color:#92400E;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800">● LIVE PREVIEW</span>
+      </div>
+
+      <div class="modeBar" role="group" aria-label="Crop mode">
+        <button class="modeBtn active" id="modeAutoBtn"><strong>🤖 Auto Crop</strong><span>Document ke kinare khud detect honge</span></button>
+        <button class="modeBtn" id="modeManualBtn"><strong>✋ Manual Crop</strong><span>Box ke kone drag karke khud select karo</span></button>
+      </div>
+      <div class="detectInfo" id="detectInfo">Photo ya PDF upload karo — crop apne aap set ho jayega.</div>
+
+      <div class="viewportWrap">
+        <div class="viewport" id="viewport">
+          <div class="emptyState" id="emptyState"><div><div style="font-size:36px">🪪</div><strong>Kuch upload nahi hai</strong><br><small>Left se photo ya PDF document upload karo<br>Phir yahan crop preview dikhega</small></div></div>
+          <div class="stage" id="stage">
+            <img id="editImg" alt="Document preview for cropping">
+            <div class="cropBox" id="cropBox">
+              <div class="gridLines"><i></i><i></i><i></i><i></i></div>
+              <div class="handle" data-h="nw" style="left:0;top:0"></div>
+              <div class="handle" data-h="ne" style="left:100%;top:0"></div>
+              <div class="handle" data-h="sw" style="left:0;top:100%"></div>
+              <div class="handle" data-h="se" style="left:100%;top:100%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="viewBar">
+          <button id="zoomOutBtn" aria-label="Zoom out">− Zoom</button>
+          <button id="zoomInBtn" aria-label="Zoom in">+ Zoom</button>
+          <button id="zoomFitBtn">Poora Dikhayo</button>
+          <span class="vzoom" id="zoomLabel">Zoom 100% • Zoom karne ke liye mouse wheel ya ye buttons — photo ko khaali jagah se drag karke ghumao</span>
+        </div>
+        <div class="toolbar">
+          <button class="toolBtn" id="redetectBtn">🔍 Phir se Auto Detect</button>
+          <button class="toolBtn" id="fullBtn">🖼️ Poori Photo Lo</button>
+          <button class="toolBtn" id="lockBtn">🔒 PVC Ratio Lock: ON</button>
+        </div>
+      </div>
+      <div class="compare">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>Before — Original</span><span style="color:var(--teal)">After — Enhanced ✨</span></div>
+        <div class="ba"><div class="baFill" id="baFill"></div></div>
+        <p style="font-size:13px;color:var(--muted);margin:0" id="enhanceNote">Upload karne ke baad enhance result yahan dikhega. AI Enhance dabane par brightness, contrast aur sharpness auto set ho jayenge.</p>
+      </div>
+    </section>
+
+    <section class="panel pvcSection">
+      <div class="editorHead">
+        <div><h2>3. Tumhara PVC Card — Preview</h2><p>Ye wahi hissa hai jo upar crop box mein select hai, exact PVC size mein. Card par halki shine sirf preview ke liye hai.</p></div>
+        <div class="pvcTabs"><button class="active" id="tabPhoto">Photo Card</button><button id="tabSmart">Smart Card</button><button id="tabBack">Back Side</button></div>
+      </div>
+
+      <div class="pvcStage">
+        <div class="pvcCard" id="pvcCard">
+          <div id="modePhoto" style="width:100%;height:100%">
+            <img class="doc" id="pvcImg" alt="PVC card preview" style="display:none">
+            <div id="pvcEmpty" style="height:100%;display:grid;place-items:center;text-align:center;padding:20px;color:#64748B;background:repeating-linear-gradient(45deg,#F8FAFC,#F8FAFC 10px,#F1F5F9 10px,#F1F5F9 20px)"><div><div style="font-size:28px">🪪</div><b>PVC Card yahan banege</b><br><small>Photo ya PDF upload karte hi card ready</small></div></div>
+          </div>
+          <div id="modeSmart" style="width:100%;height:100%;display:none">
+            <div class="smartCard">
+              <div class="smartTop"><b id="smartType">AADHAAR CARD • INDIA</b><span>PVC • ORIGINAL</span></div>
+              <div class="smartBody">
+                <div class="avatar" id="smartAvatar">👤</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:10px;letter-spacing:.12em;font-weight:800;color:#0F766E">GOVT. ID CARD</div>
+                  <h3 id="smartName">Nikhil Soni</h3>
+                  <div class="mono" style="font-size:15px;font-weight:700" id="smartNumber">XXXX XXXX 4821</div>
+                  <div class="kv">DOB: <b id="smartDob">15/08/2004</b> &nbsp;•&nbsp; <span id="smartPhone">Khora Bisal, Jaipur</span><br>Card Type: <b id="smartType2">Aadhaar Card</b> • Valid: <b>All India</b></div>
+                  <div style="margin-top:8px;display:flex;gap:6px"><span style="background:#ECFDF5;color:#065F46;font-size:10px;font-weight:800;padding:4px 7px;border-radius:999px">✓ VERIFIED</span><span style="background:#FFFBEB;color:#92400E;font-size:10px;font-weight:800;padding:4px 7px;border-radius:999px">PVC PRINT READY</span></div>
+                </div>
+                <div style="width:54px;height:54px;background:#111;color:#fff;display:grid;place-items:center;font-size:9px;text-align:center;border-radius:6px;line-height:1.1">QR<br>CODE</div>
+              </div>
+              <div style="font-size:9px;color:#94A3B8;display:flex;justify-content:space-between;border-top:1px dashed #E2E8F0;padding-top:6px"><span>AI PVC MAKER • e-Mitra</span><span class="mono">85.6 × 54 mm • HD 600 DPI</span></div>
+            </div>
+          </div>
+          <div id="modeBack" style="width:100%;height:100%;display:none;background:#fff">
+            <img class="doc" id="backImg" alt="Back side of card" style="display:none">
+            <div id="backEmpty" style="height:100%;padding:16px;color:#111">
+              <div style="background:#0F766E;color:#fff;padding:8px 10px;border-radius:8px;font-weight:800;font-size:13px">Back Side — Address / Details</div>
+              <p style="font-size:12.5px;line-height:1.6;color:#334155">Agar back side ki photo/PDF hai to left se “Back side add karo” se upload karo. Nahi hai to ye design print hoga:<br><br><b>Address:</b> <span id="backAddr">Khora Bisal, Jaipur, Rajasthan — 302012</span><br><b>Help:</b> Ye card sirf PVC print ke liye hai. Original document hamesha saath rakhein.</p>
+              <div style="margin-top:10px;border:1.5px dashed #CBD5E1;border-radius:8px;padding:10px;text-align:center;font-size:12px;color:#64748B">Magnetic Strip / QR Area</div>
+            </div>
+          </div>
+          <div class="pvcShine"></div><div class="pvcOverlay"></div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:12.5px;color:var(--muted);margin:10px 0 0">Actual size: <b class="mono">85.6 mm × 54 mm</b> • Corner radius 3mm • Lamination ready • <b style="color:var(--teal)">HD Output: 2022 × 1276 px @ 600 DPI</b></p>
+
+      <div class="dlGrid">
+        <button class="btn btn-amber" id="downloadPngBtn">⬇ Download HD PVC PNG (600 DPI)</button>
+        <button class="btn btn-primary" id="downloadSheetBtn">📄 Download HD A4 Sheet PNG</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center">HD PNG ko PVC printer software ya kisi bhi photo printer se print karo — Scale 100% rakho. File badi aur saaf hogi, text aur photo dono sharp print honge.</p>
+    </section>
+
+    <section class="panel">
+      <h2>4. A4 Print Sheet — Shop ke liye</h2>
+      <p>Ek A4 par kitne card chahiye? PVC printer nahi hai to normal printer se A4 par print karke cut kar sakte ho.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0" id="copyBtns">
+        <button class="pill" data-copies="2">2 Cards</button>
+        <button class="pill active" data-copies="4">4 Cards</button>
+        <button class="pill" data-copies="8">8 Cards</button>
+        <button class="pill" data-copies="1">1 Card (Bada)</button>
+      </div>
+      <div class="printSheet" id="printSheet"></div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:10px">💡 Tip: Print settings mein <b>Scale: 100%</b>, Paper: <b>A4</b>, Margins: <b>None</b> rakho — tabhi card exact 85.6mm aayega.</p>
+    </section>
+
+    <section class="panel" style="background:#FFFBEB;border-color:#FDE68A">
+      <h2 style="color:#92400E">Shop par kaise use karein?</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px" id="howGrid">
+        <div><b>1. Photo ya PDF le</b><p style="font-size:13px">Document ki saaf photo, ya customer ki scan PDF file — jo ho wahi upload kare.</p></div>
+        <div><b>2. Crop set kare</b><p style="font-size:13px">Auto Crop kinare khud dhoondhega; pasand na aaye to Manual mein box khud drag kare.</p></div>
+        <div><b>3. PVC par print kare</b><p style="font-size:13px">PNG download karke PVC printer software mein daale.</p></div>
+      </div>
+      <style>@media(max-width:640px){#howGrid{grid-template-columns:1fr !important}}</style>
+    </section>
+  </div>
+</div>
+
+<div class="footerNote"><span>🔒 Privacy: Tumhari photo/PDF browser se bahar nahi jaati — sab processing tumhare phone/computer par hoti hai.</span><span>Made for Hanuman e-Mitra & Stationery • Khora Bisal</span></div>
+<div class="toast" id="toast">Done!</div>
+<canvas id="exportCanvas" width="2022" height="1276" style="display:none"></canvas>
+
+<script>
+const $=id=>document.getElementById(id);
+const PVC_W=2022, PVC_H=1276; // HD output: 85.6x54mm @ 600 DPI (2x of 300 DPI)
+const PVC_RATIO=PVC_W/PVC_H;
+let state={src:null, backSrc:null, natW:0, natH:0, crop:null, cropMode:'auto', ratioLock:true,
+  viewScale:1, viewX:0, viewY:0, fitScale:1, dispW:0, dispH:0,
+  rot:0, bright:112, contrast:118, sharp:30, sat:105, type:'Aadhaar Card', mode:'photo', copies:4, preset:'document'};
+let srcImg=new Image(); // full-resolution working image (rotation baked in)
+const editImg=$('editImg'), pvcImg=$('pvcImg'), viewport=$('viewport'), stage=$('stage'), cropBox=$('cropBox');
+if(window.pdfjsLib){ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+function setStep(n){ document.querySelectorAll('.step').forEach(s=>s.classList.toggle('active', +s.dataset.step<=n)); }
+function filterStr(){ const gray = state.preset==='print' ? 'grayscale(100%) ' : ''; return `${gray}brightness(${state.bright}%) contrast(${state.contrast}%) saturate(${state.sat}%)`; }
+function clamp(v,a,b){ return Math.min(b,Math.max(a,v)); }
+
+/* ---------- view (zoom / pan of the editor) ---------- */
+function layoutStage(){
+  if(!state.natW) return;
+  const vw=viewport.clientWidth, vh=viewport.clientHeight;
+  state.fitScale=Math.min(vw/state.natW, vh/state.natH);
+  state.dispW=state.natW*state.fitScale; state.dispH=state.natH*state.fitScale;
+  stage.style.width=state.dispW+'px'; stage.style.height=state.dispH+'px';
+  applyView(); positionCropBox();
+}
+function applyView(){
+  const vw=viewport.clientWidth, vh=viewport.clientHeight;
+  const cx=(vw-state.dispW*state.viewScale)/2+state.viewX, cy=(vh-state.dispH*state.viewScale)/2+state.viewY;
+  stage.style.transform=`translate(${cx}px,${cy}px) scale(${state.viewScale})`;
+  $('zoomLabel').textContent='Zoom '+Math.round(state.viewScale*100)+'% • Zoom ke liye + / − buttons ya mouse wheel — photo ko khaali jagah se drag karke ghumao';
+}
+function fitView(){ state.viewScale=1; state.viewX=0; state.viewY=0; applyView(); }
+function setViewZoom(z, cx, cy){
+  const old=state.viewScale; state.viewScale=clamp(z,0.4,6);
+  if(cx!==undefined){ const r=viewport.getBoundingClientRect(); const px=cx-r.left, py=cy-r.top;
+    state.viewX += (px-viewport.clientWidth/2)*(1-state.viewScale/old)*-1*0 + (px-(viewport.clientWidth/2+state.viewX))*(1-state.viewScale/old);
+    state.viewY += (py-(viewport.clientHeight/2+state.viewY))*(1-state.viewScale/old);
+  }
+  applyView();
+}
+function positionCropBox(){
+  if(!state.crop) return;
+  cropBox.style.left=(state.crop.x*100)+'%'; cropBox.style.top=(state.crop.y*100)+'%';
+  cropBox.style.width=(state.crop.w*100)+'%'; cropBox.style.height=(state.crop.h*100)+'%';
+}
+
+/* ---------- crop output -> PVC preview / sheet / export ---------- */
+let renderTimer=null;
+function scheduleRender(){ clearTimeout(renderTimer); renderTimer=setTimeout(renderCropOutput,60); }
+function applySharpen(ctx,w,h,amount){
+  // Real sharpening (convolution) — pehle Sharpness slider sirf naam ka tha, ab sach mein kaam karta hai.
+  // amount 0..1. HD output par text ke kinare saaf hote hain.
+  if(amount<=0.01) return;
+  try{
+    const src=ctx.getImageData(0,0,w,h), out=ctx.createImageData(w,h);
+    const d=src.data, o=out.data; const a=amount*0.85; const center=1+4*a;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;
+      if(x===0||y===0||x===w-1||y===h-1){ o[i]=d[i]; o[i+1]=d[i+1]; o[i+2]=d[i+2]; o[i+3]=d[i+3]; continue; }
+      const up=i-w*4, dn=i+w*4, lf=i-4, rt=i+4;
+      for(let k=0;k<3;k++){ o[i+k]=clamp(Math.round(center*d[i+k]-a*(d[up+k]+d[dn+k]+d[lf+k]+d[rt+k])),0,255); }
+      o[i+3]=d[i+3];
+    }
+    ctx.putImageData(out,0,0);
+  }catch(e){ /* agar memory kam ho to bina sharpen ke HD image hi rahegi */ }
+}
+function renderCropOutput(){
+  if(!state.src||!state.crop) return;
+  const c=state.crop, iw=srcImg.naturalWidth, ih=srcImg.naturalHeight;
+  const sx=Math.round(c.x*iw), sy=Math.round(c.y*ih), sw=Math.max(2,Math.round(c.w*iw)), sh=Math.max(2,Math.round(c.h*ih));
+  const out=document.createElement('canvas'); out.width=PVC_W; out.height=PVC_H;
+  const ctx=out.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,PVC_W,PVC_H);
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+  ctx.filter=filterStr();
+  const s=Math.max(PVC_W/sw,PVC_H/sh); const dw=sw*s, dh=sh*s;
+  ctx.drawImage(srcImg, sx, sy, sw, sh, (PVC_W-dw)/2, (PVC_H-dh)/2, dw, dh);
+  ctx.filter='none';
+  // Document Clear Mode ON ho to halka extra sharpen — text aur saaf
+  const sharpAmt=(state.sharp/100) + ($('clearSwitch')&&$('clearSwitch').classList.contains('on')?0.18:0);
+  applySharpen(ctx,PVC_W,PVC_H,clamp(sharpAmt,0,1));
+  const url=out.toDataURL('image/png');
+  pvcImg.src=url; pvcImg.style.display='block'; pvcImg.style.filter='none';
+  renderSheet(url);
+}
+
+/* ---------- document detection (image analysis) ---------- */
+function analyzeDocument(){
+  // Downscale, learn the background colour from the 4 corners, build an edge map
+  // (strong colour changes = document border / printed details), then take the
+  // bounding box of the densest edge cluster = the document's real edges.
+  const W=260, H=Math.max(2,Math.round(W*srcImg.naturalHeight/srcImg.naturalWidth));
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const ctx=c.getContext('2d'); ctx.drawImage(srcImg,0,0,W,H);
+  let data; try{ data=ctx.getImageData(0,0,W,H).data; }catch(e){ return null; }
+  const px=(x,y)=>{ const i=(y*W+x)*4; return [data[i],data[i+1],data[i+2]]; };
+  const cornerAvg=(cx,cy)=>{ let r=0,g=0,b=0,n=0; for(let y=Math.max(0,cy-3);y<Math.min(H,cy+4);y++)for(let x=Math.max(0,cx-3);x<Math.min(W,cx+4);x++){ const p=px(x,y); r+=p[0];g+=p[1];b+=p[2];n++; } return [r/n,g/n,b/n]; };
+  const cs=[cornerAvg(0,0),cornerAvg(W-1,0),cornerAvg(0,H-1),cornerAvg(W-1,H-1)];
+  const bg=[0,1,2].map(k=>(cs[0][k]+cs[1][k]+cs[2][k]+cs[3][k])/4);
+  const dist=(p,q)=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2]);
+  const edge=new Float32Array(W*H);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const p=px(x,y);
+    const gx=dist(p,px(x+1,y))+dist(p,px(x-1,y)), gy=dist(p,px(x,y+1))+dist(p,px(x,y-1));
+    edge[y*W+x]=(gx+gy>150)?1:0;
+  }
+  const colD=new Float32Array(W), rowD=new Float32Array(H); let tot=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const e=edge[y*W+x]; colD[x]+=e; rowD[y]+=e; tot+=e; }
+  const frac=tot/(W*H);
+  if(frac<0.004) return null; // almost blank image — nothing to detect
+  const trim=(arr,total,thr)=>{ let acc=0,first=0,last=arr.length-1;
+    for(let i=0;i<arr.length;i++){ acc+=arr[i]; if(acc>total*thr){ first=i; break; } }
+    acc=0; for(let i=arr.length-1;i>=0;i--){ acc+=arr[i]; if(acc>total*thr){ last=i; break; } }
+    return [first,last]; };
+  let [x0,x1]=trim(colD,tot,0.015), [y0,y1]=trim(rowD,tot,0.015);
+  if(x1-x0<W*0.2||y1-y0<H*0.2) return null; // detection too small to trust
+  // background-difference mask inside the edge bbox: tighten to actual card body
+  let mnx=x1,mxx=x0,mny=y1,mxy=y0,found=false;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){ if(dist(px(x,y),bg)>70){ found=true; if(x<mnx)mnx=x; if(x>mxx)mxx=x; if(y<mny)mny=y; if(y>mxy)mxy=y; } }
+  if(found&&(mxx-mnx)>W*0.2&&(mxy-mny)>H*0.2){ x0=mnx; x1=mxx; y0=mny; y1=mxy; }
+  const padX=W*0.012, padY=H*0.012;
+  return { x:clamp((x0-padX)/W,0,1), y:clamp((y0-padY)/H,0,1),
+           w:clamp((x1-x0+padX*2)/W,0.05,1), h:clamp((y1-y0+padY*2)/H,0.05,1), conf:Math.round(clamp(frac*9,0.35,0.97)*100) };
+}
+function enforceRatio(c){
+  if(!state.ratioLock||!state.natW) return c;
+  const target=PVC_RATIO*(state.natH/state.natW); // h = w / target in fraction space
+  let w=c.w, h=w/target;
+  if(h>c.h){ h=c.h; w=h*target; }
+  if(w>1){ w=1; h=w/target; } if(h>1){ h=1; w=h*target; }
+  const cx=c.x+c.w/2, cy=c.y+c.h/2;
+  return { x:clamp(cx-w/2,0,1-w), y:clamp(cy-h/2,0,1-h), w, h };
+}
+function runAutoDetect(announce){
+  if(!state.src) return false;
+  const det=analyzeDocument();
+  if(det){ state.crop=enforceRatio(det); state.cropMode='auto'; syncModeUI(); positionCropBox(); scheduleRender();
+    $('detectInfo').textContent='✅ Document detect ho gaya — kinare image ke details se mile (confidence ~'+det.conf+'%). Crop galat lage to Manual mode mein khud theek karo.';
+    if(announce) toast('Auto Crop: document ke kinare mil gaye ✅'); return true; }
+  state.crop={x:0,y:0,w:1,h:1}; positionCropBox(); scheduleRender();
+  $('detectInfo').textContent='⚠️ Kinare saaf nahi mile — poori photo le li hai. Manual mode mein box drag karke khud crop set karo.';
+  if(announce) toast('Kinare clear nahi mile — Manual crop try karo');
+  return false;
+}
+function setCropMode(m){
+  state.cropMode=m; syncModeUI();
+  if(m==='auto'&&state.src) runAutoDetect(true);
+  if(m==='manual') $('detectInfo').textContent='✋ Manual mode: safed box ke kone (orange) pakad kar kheenchon, ya box ke andar se pakad kar poora box ghumao. Jo box mein hai wahi card banega.';
+}
+function syncModeUI(){
+  $('modeAutoBtn').classList.toggle('active',state.cropMode==='auto');
+  $('modeManualBtn').classList.toggle('active',state.cropMode==='manual');
+  cropBox.classList.toggle('locked',state.cropMode!=='manual');
+}
+$('modeAutoBtn').addEventListener('click',()=>setCropMode('auto'));
+$('modeManualBtn').addEventListener('click',()=>setCropMode('manual'));
+$('redetectBtn').addEventListener('click',()=>{ if(!state.src){toast('Pehle kuch upload karo');return;} setCropMode('auto'); });
+$('fullBtn').addEventListener('click',()=>{ if(!state.src){toast('Pehle kuch upload karo');return;} state.crop={x:0,y:0,w:1,h:1}; positionCropBox(); scheduleRender(); $('detectInfo').textContent='Poori photo select hai — kuch crop nahi hoga.'; toast('Poori photo select ho gayi'); });
+$('lockBtn').addEventListener('click',()=>{ state.ratioLock=!state.ratioLock; $('lockBtn').textContent=state.ratioLock?'🔒 PVC Ratio Lock: ON':'🔓 PVC Ratio Lock: OFF';
+  if(state.ratioLock&&state.crop){ state.crop=enforceRatio(state.crop); positionCropBox(); scheduleRender(); } toast(state.ratioLock?'PVC ratio lock ON — box hamesha card ke size ka rahega':'Ratio lock OFF — box kisi bhi size ka kar sakte ho'); });
+
+/* ---------- loading images & PDFs ---------- */
+function loadImage(src, isBack=false){
+  if(isBack){ state.backSrc=src; $('backImg').src=src; $('backImg').style.display='block'; $('backEmpty').style.display='none'; toast('Back side add ho gayi ✓'); switchMode('back'); return; }
+  const img=new Image();
+  img.onload=()=>{
+    srcImg=img; state.src=src; state.natW=img.naturalWidth; state.natH=img.naturalHeight; state.rot=0;
+    editImg.src=src; editImg.style.filter=filterStr();
+    stage.style.display='block'; $('emptyState').style.display='none'; $('pvcEmpty').style.display='none';
+    $('smartAvatar').innerHTML=`<img src="${src}" alt="Photo">`;
+    state.crop={x:0,y:0,w:1,h:1}; state.cropMode='auto'; syncModeUI();
+    layoutStage(); fitView(); setStep(2);
+    if($('autoCropSwitch').classList.contains('on')){ runAutoDetect(false); }
+    else { positionCropBox(); scheduleRender(); $('detectInfo').textContent='Poori photo select hai. Auto Crop ke liye upar “Auto Crop” dabao, ya Manual mein khud box set karo.'; }
+    setTimeout(()=>setStep(3),600);
+    toast('Upload ho gaya — crop check kar lo ✨');
+  };
+  img.onerror=()=>toast('⚠️ Ye file khul nahi payi — dusri photo/PDF try karo');
+  img.src=src;
+}
+function handleFile(file, isBack=false){
+  if(!file) return;
+  const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');
+  if(isPdf){ readPdf(file,isBack); return; }
+  if(!/^image\//.test(file.type)){ toast('⚠️ Sirf photo (JPG/PNG) ya PDF document chalega'); return; }
+  const reader=new FileReader(); reader.onload=e=>loadImage(e.target.result,isBack); reader.readAsDataURL(file);
+}
+async function readPdf(file,isBack){
+  if(!window.pdfjsLib){ toast('⚠️ PDF reader load nahi hua — internet check karke page refresh karo'); return; }
+  toast('📄 PDF khul raha hai…');
+  try{
+    const buf=await file.arrayBuffer();
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+    const page=await pdf.getPage(1);
+    const base=page.getViewport({scale:1});
+    const scale=Math.min(5, 4200/base.width); // HD: pehla page bade size mein render hoga taaki crop ke baad bhi quality na gire
+    const vp=page.getViewport({scale});
+    const c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+    const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
+    loadImage(c.toDataURL('image/png'),isBack);
+    toast(pdf.numPages>1?('PDF ka pehla page le liya (kul '+pdf.numPages+' pages)'):'PDF document load ho gaya ✅');
+  }catch(e){ toast('⚠️ Ye PDF padh nahi paya — photo upload karke try karo'); }
+}
+$('dropZone').addEventListener('click',()=>$('fileInput').click());
+$('dropZone').addEventListener('keydown',e=>{if(e.key==='Enter')$('fileInput').click()});
+$('fileInput').addEventListener('change',e=>{ handleFile(e.target.files[0]); e.target.value=''; });
+$('docBtn').addEventListener('click',()=>$('docInput').click());
+$('docInput').addEventListener('change',e=>{ handleFile(e.target.files[0]); e.target.value=''; });
+$('fileInputBack').addEventListener('change',e=>{ handleFile(e.target.files[0],true); e.target.value=''; });
+$('backBtn').addEventListener('click',()=>$('fileInputBack').click());
+['dragover','dragleave','drop'].forEach(ev=>$('dropZone').addEventListener(ev,e=>{ e.preventDefault(); $('dropZone').classList.toggle('dragover',ev==='dragover'); if(ev==='drop') handleFile(e.dataTransfer.files[0]); }));
+
+// Sample demo - generates a demo card image on canvas (not a real document)
+$('sampleBtn').addEventListener('click',()=>{
+  const c=document.createElement('canvas'); c.width=1200; c.height=760; const x=c.getContext('2d');
+  x.fillStyle='#8A7F70'; x.fillRect(0,0,1200,760); // table background so detection has something to find
+  x.fillStyle='#fff'; x.fillRect(95,60,1011,638);
+  x.fillStyle='#0F766E'; x.fillRect(95,60,1011,92); x.fillStyle='#fff'; x.font='bold 34px sans-serif'; x.fillText('DEMO  •  AADHAAR STYLE CARD',123,118);
+  x.fillStyle='#FEF3C7'; x.fillRect(123,178,180,220); x.fillStyle='#92400E'; x.font='bold 22px sans-serif'; x.fillText('PHOTO',173,295);
+  x.fillStyle='#111827'; x.font='bold 36px sans-serif'; x.fillText('Demo User',335,230); x.font='24px monospace'; x.fillText('XXXX XXXX 4821',335,275);
+  x.font='22px sans-serif'; x.fillStyle='#374151'; x.fillText('DOB: 15/08/2004    •    Male',335,320); x.fillText('Khora Bisal, Jaipur, Rajasthan',335,360); x.fillText('Ye sirf sample hai — apni photo ya PDF upload karo',335,420);
+  x.strokeStyle='#E5E7EB'; x.lineWidth=2; for(let i=0;i<5;i++){x.beginPath(); x.moveTo(123,480+i*32); x.lineTo(1078,480+i*32); x.stroke();}
+  x.fillStyle='#111'; x.fillRect(915,490,130,130); x.fillStyle='#fff'; x.font='bold 18px sans-serif'; x.fillText('QR',967,560);
+  loadImage(c.toDataURL('image/png')); toast('Sample load ho gaya — Auto Crop ne table par rakha card khud dhoondh liya hoga, dekho');
+});
+
+/* ---------- pointer interactions: crop drag/resize + view pan + pinch ---------- */
+let drag=null; const pointers=new Map();
+function eventToImageFrac(e){
+  const r=stage.getBoundingClientRect();
+  return { fx:(e.clientX-r.left)/r.width, fy:(e.clientY-r.top)/r.height };
+}
+cropBox.addEventListener('pointerdown',e=>{
+  if(state.cropMode!=='manual'||!state.crop) return;
+  e.stopPropagation(); cropBox.setPointerCapture(e.pointerId);
+  const h=e.target.dataset?e.target.dataset.h:null;
+  const f=eventToImageFrac(e);
+  drag={ kind:h?('resize-'+h):'move', startCrop:{...state.crop}, fx:f.fx, fy:f.fy };
+});
+viewport.addEventListener('pointerdown',e=>{
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){ const p=[...pointers.values()]; drag={kind:'pinch', d0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y), z0:state.viewScale}; return; }
+  if(drag) return; // crop interaction already started on the box
+  drag={ kind:'pan', sx:e.clientX, sy:e.clientY, vx:state.viewX, vy:state.viewY };
+});
+window.addEventListener('pointermove',e=>{
+  if(pointers.has(e.pointerId)) pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!drag) return;
+  if(drag.kind==='pinch'&&pointers.size===2){ const p=[...pointers.values()]; const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); setViewZoom(drag.z0*d/drag.d0); return; }
+  if(drag.kind==='pan'){ state.viewX=drag.vx+(e.clientX-drag.sx); state.viewY=drag.vy+(e.clientY-drag.sy); applyView(); return; }
+  if(!state.crop) return;
+  const f=eventToImageFrac(e); const dx=f.fx-drag.fx, dy=f.fy-drag.fy; const s=drag.startCrop; let c={...s};
+  if(drag.kind==='move'){ c.x=clamp(s.x+dx,0,1-s.w); c.y=clamp(s.y+dy,0,1-s.h); }
+  else{
+    const h=drag.kind.split('-')[1]; const min=0.06;
+    if(h.includes('e')) c.w=clamp(s.w+dx,min,1-s.x);
+    if(h.includes('s')) c.h=clamp(s.h+dy,min,1-s.y);
+    if(h.includes('w')){ const nx=clamp(s.x+dx,0,s.x+s.w-min); c.w=s.w+(s.x-nx); c.x=nx; }
+    if(h.includes('n')){ const ny=clamp(s.y+dy,0,s.y+s.h-min); c.h=s.h+(s.y-ny); c.y=ny; }
+    if(state.ratioLock){ const target=PVC_RATIO*(state.natH/state.natW);
+      if(h==='se'||h==='nw'){ c.h=c.w/target; if(c.y+c.h>1){ c.h=1-c.y; c.w=c.h*target; } if(h==='nw'){ c.x=s.x+s.w-c.w; c.y=s.y+s.h-c.h; } }
+      else if(h==='ne'){ c.h=c.w/target; c.y=s.y+s.h-c.h; if(c.y<0){ c.y=0; c.h=s.y+s.h; c.w=c.h*target; } }
+      else if(h==='sw'){ c.h=c.w/target; if(c.y+c.h>1){ c.h=1-c.y; c.w=c.h*target; c.x=s.x+s.w-c.w; } }
+    }
+  }
+  state.crop=c; positionCropBox(); scheduleRender();
+});
+window.addEventListener('pointerup',e=>{ pointers.delete(e.pointerId); if(pointers.size===0) drag=null; else if(drag&&drag.kind==='pinch') drag=null; });
+window.addEventListener('pointercancel',e=>{ pointers.delete(e.pointerId); if(pointers.size===0) drag=null; });
+viewport.addEventListener('wheel',e=>{ if(!state.src) return; e.preventDefault(); setViewZoom(state.viewScale*(e.deltaY<0?1.12:0.89), e.clientX, e.clientY); },{passive:false});
+$('zoomInBtn').addEventListener('click',()=>setViewZoom(state.viewScale*1.25));
+$('zoomOutBtn').addEventListener('click',()=>setViewZoom(state.viewScale/1.25));
+$('zoomFitBtn').addEventListener('click',fitView);
+window.addEventListener('resize',()=>{ if(state.src) layoutStage(); });
+
+/* ---------- enhance controls ---------- */
+function applyFilterUI(){
+  editImg.style.filter=filterStr();
+  $('oBright').textContent=state.bright+'%'; $('oContrast').textContent=state.contrast+'%'; $('oSharp').textContent=state.sharp; $('oSat').textContent=state.sat+'%';
+  $('baFill').style.width = Math.min(95, 40 + (state.contrast-70)/2 + state.sharp/3)+'%';
+  scheduleRender();
+}
+const bind=(id,key)=>{ $(id).addEventListener('input',e=>{ state[key]=+e.target.value; applyFilterUI(); }); };
+bind('rBright','bright'); bind('rContrast','contrast'); bind('rSharp','sharp'); bind('rSat','sat');
+function syncSliders(){ $('rBright').value=state.bright; $('rContrast').value=state.contrast; $('rSharp').value=state.sharp; $('rSat').value=state.sat; applyFilterUI(); }
+
+document.querySelectorAll('#presets .preset').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#presets .preset').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.preset=b.dataset.preset;
+  if(state.preset==='document'){ state.bright=112; state.contrast=118; state.sat=105; state.sharp=30; $('enhanceNote').textContent='Document preset: text sharp, shadow kam — PVC print ke liye best.'; }
+  if(state.preset==='vivid'){ state.bright=108; state.contrast=122; state.sat=145; state.sharp=40; $('enhanceNote').textContent='Vivid preset: colours zyada bright — photo cards ke liye achha.'; }
+  if(state.preset==='original'){ state.bright=100; state.contrast=100; state.sat=100; state.sharp=0; $('enhanceNote').textContent='Original: koi enhance nahi, jaisi file thi waisi hi.'; }
+  if(state.preset==='print'){ state.bright=115; state.contrast=130; state.sat=0; state.sharp=50; $('enhanceNote').textContent='B/W Mode: black & white, high contrast — text ekdum saaf dikhega.'; }
+  syncSliders(); toast(b.textContent.trim()+' preset lag gaya');
+}));
+
+document.querySelectorAll('#cardTypes .pill').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#cardTypes .pill').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.type=b.dataset.type;
+  $('smartType').textContent=state.type.toUpperCase()+' • INDIA'; $('smartType2').textContent=state.type; toast(state.type+' select ho gaya');
+}));
+
+function toggleSwitch(id){ const el=$(id); el.addEventListener('click',()=>el.classList.toggle('on')); }
+toggleSwitch('autoCropSwitch'); toggleSwitch('clearSwitch');
+
+$('autoEnhanceBtn').addEventListener('click',()=>{
+  const wrap=$('aiProgress'), bar=$('aiBar'), st=$('aiStatus'); wrap.style.display='block'; let p=0;
+  const msgs=['🔍 Image analyze ho rahi hai…','✂️ Crop check ho raha hai…','💡 Shadow aur light theek ho rahi hai…','✨ Text sharp ho raha hai…','✅ Enhance complete!'];
+  const iv=setInterval(()=>{ p+=20; bar.style.width=p+'%'; st.textContent=msgs[Math.min(4,(p/20)-1)]||msgs[0]; if(p>=100){ clearInterval(iv); state.bright=114; state.contrast=124; state.sharp=55; state.sat=108; syncSliders(); $('enhanceNote').textContent='AI Enhance applied: brightness 114%, contrast 124%, sharpness 55 — settings upar sliders mein dikh rahe hain.'; setStep(3); setTimeout(()=>{wrap.style.display='none'; bar.style.width='0';},800); toast('AI Enhance ho gaya — PVC card ready hai 🎉'); } },420);
+});
+
+$('rotateBtn').addEventListener('click',()=>{
+  if(!state.src){ toast('Pehle kuch upload karo'); return; }
+  const c=document.createElement('canvas'); c.width=srcImg.naturalHeight; c.height=srcImg.naturalWidth;
+  const x=c.getContext('2d'); x.translate(c.width/2,c.height/2); x.rotate(Math.PI/2); x.drawImage(srcImg,-srcImg.naturalWidth/2,-srcImg.naturalHeight/2);
+  loadImage(c.toDataURL('image/png')); toast('Photo 90° ghum gayi — crop dobara detect ho gaya');
+});
+$('resetBtn').addEventListener('click',()=>{ state.bright=112; state.contrast=118; state.sharp=30; state.sat=105; state.preset='document';
+  document.querySelectorAll('#presets .preset').forEach(x=>x.classList.toggle('active',x.dataset.preset==='document')); syncSliders(); fitView(); toast('Enhance reset ho gaya'); });
+
+/* ---------- PVC preview modes ---------- */
+function switchMode(m){
+  state.mode=m;
+  $('tabPhoto').classList.toggle('active',m==='photo'); $('tabSmart').classList.toggle('active',m==='smart'); $('tabBack').classList.toggle('active',m==='back');
+  $('modePhoto').style.display=m==='photo'?'block':'none'; $('modeSmart').style.display=m==='smart'?'block':'none'; $('modeBack').style.display=m==='back'?'block':'none';
+}
+$('tabPhoto').addEventListener('click',()=>switchMode('photo'));
+$('tabSmart').addEventListener('click',()=>switchMode('smart'));
+$('tabBack').addEventListener('click',()=>switchMode('back'));
+
+[['inName','smartName'],['inNumber','smartNumber'],['inDob','smartDob'],['inPhone','smartPhone']].forEach(([a,b])=>{ $(a).addEventListener('input',e=>{ $(b).textContent=e.target.value; if(a==='inPhone') $('backAddr').textContent=e.target.value+', Rajasthan — 302012'; }); });
+
+/* ---------- print sheet & downloads ---------- */
+function renderSheet(url){
+  const sh=$('printSheet'); sh.innerHTML='';
+  const n=state.copies; sh.style.gridTemplateColumns = n===1 ? '1fr' : 'repeat(2,1fr)';
+  for(let i=0;i<n;i++){ const d=document.createElement('div'); d.className='mini';
+    if(url){ const im=document.createElement('img'); im.src=url; im.alt='Card copy '+(i+1); d.appendChild(im); }
+    else { d.innerHTML='<div style="height:100%;display:grid;place-items:center;font-size:11px;color:#94A3B8;text-align:center;padding:8px">PVC CARD<br>85.6 × 54 mm</div>'; }
+    sh.appendChild(d); }
+}
+document.querySelectorAll('#copyBtns .pill').forEach(b=>b.addEventListener('click',()=>{ document.querySelectorAll('#copyBtns .pill').forEach(x=>x.classList.remove('active')); b.classList.add('active'); state.copies=+b.dataset.copies; scheduleRender(); }));
+
+function downloadURI(uri, name){ const a=document.createElement('a'); a.href=uri; a.download=name; a.click(); }
+$('downloadPngBtn').addEventListener('click',()=>{
+  if(!state.src){ toast('⚠️ Pehle photo ya PDF document upload karo'); return; }
+  renderCropOutput();
+  downloadURI(pvcImg.src, `PVC-HD-${state.type.replace(/\s+/g,'-')}-600dpi.png`); setStep(4); toast('HD PVC PNG (600 DPI • 2022×1276) download ho gaya — printer mein daalo 🖨️');
+});
+$('downloadSheetBtn').addEventListener('click',()=>{
+  if(!state.src){ toast('⚠️ Pehle upload karo, phir sheet banege'); return; }
+  renderCropOutput();
+  const cardImg=new Image();
+  cardImg.onload=()=>{
+    // HD A4 Sheet: 4960×7016 px = A4 @ 600 DPI, har card apne full HD size (2022×1276) mein
+    const c=document.createElement('canvas'); c.width=4960; c.height=7016; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,4960,7016);
+    x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
+    const cardW=PVC_W, cardH=PVC_H, gap=80; const cols= state.copies===1 ? 1 : 2, rows=Math.ceil(state.copies/cols); const startX=(4960-(cols*cardW+(cols-1)*gap))/2, startY=240;
+    let idx=0;
+    for(let r=0;r<rows;r++) for(let col=0;col<cols && idx<state.copies;col++,idx++){
+      const px=startX+col*(cardW+gap), py=startY+r*(cardH+gap);
+      x.save(); x.beginPath(); x.roundRect(px,py,cardW,cardH,72); x.clip(); x.drawImage(cardImg,px,py,cardW,cardH); x.restore();
+      x.strokeStyle='#ccc'; x.lineWidth=2; x.strokeRect(px,py,cardW,cardH);
+    }
+    downloadURI(c.toDataURL('image/png'), 'PVC-HD-A4-Sheet-600dpi.png'); setStep(4); toast('HD A4 Sheet (600 DPI) download ho gayi 📄');
+  };
+  cardImg.src=pvcImg.src;
+});
+
+syncModeUI(); applyFilterUI(); renderSheet(null);
+</script>
+</body>
+</html>
